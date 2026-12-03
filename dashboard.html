@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Owner dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --paper:#f6efe3; --ink:#1f1a17; --muted:#6f655c; --accent:#b4482c; --accent-ink:#fff;
+    --line:#dccfbb; --card:#fffaf1; --ok:#2f6b4f; --err:#a3281d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:'DM Sans',system-ui,sans-serif; font-size:16px; line-height:1.45;
+    min-height:100vh; padding:max(16px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));
+  }
+  .wrap{width:100%; max-width:720px; margin:0 auto}
+  .brand{display:flex; align-items:center; gap:12px; margin:6px 0 18px}
+  .brand .name{font-family:'Fraunces',serif; font-weight:700; font-size:20px; letter-spacing:.2px}
+  .hidden{display:none !important}
+
+  /* login */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px}
+  label{display:block; font-weight:600; font-size:14px; margin:0 0 6px}
+  .field{margin-bottom:16px}
+  input[type=email],input[type=password]{
+    width:100%; font:inherit; color:var(--ink); background:#fff; border:1.5px solid var(--line);
+    border-radius:12px; padding:13px 14px; min-height:48px;
+  }
+  input:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(180,72,44,.15)}
+  button{
+    width:100%; min-height:52px; font:inherit; font-weight:600; font-size:17px; cursor:pointer;
+    background:var(--ink); color:#fff; border:0; border-radius:14px;
+  }
+  button:active{transform:translateY(1px)}
+  button[disabled]{opacity:.55; cursor:default}
+  button.secondary{background:transparent; color:var(--ink); border:1.5px solid var(--line); min-height:40px; font-size:14px; width:auto; padding:0 14px}
+  .error{color:var(--err); font-size:14px; margin:0 0 12px; display:none}
+
+  /* header */
+  .top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:6px 0 18px}
+  .top h1{font-family:'Fraunces',serif; font-weight:700; font-size:24px; margin:0; line-height:1.1}
+  .top .sub{color:var(--muted); font-size:13px; margin-top:2px}
+
+  /* stats */
+  .stats{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:22px}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 14px}
+  .stat .label{font-size:12px; color:var(--muted); letter-spacing:.02em}
+  .stat .value{font-family:'Fraunces',serif; font-weight:700; font-size:26px; margin-top:6px; line-height:1}
+  .stat .note{font-size:11px; color:var(--muted); margin-top:4px}
+
+  /* sections */
+  .section{margin-bottom:22px}
+  .section h2{font-family:'Fraunces',serif; font-weight:600; font-size:18px; margin:0 0 10px}
+  .list{background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden}
+  .rowitem{padding:14px 16px; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:2px}
+  .rowitem:last-child{border-bottom:0}
+  .rowitem .primary{font-weight:600; font-size:15px}
+  .rowitem .meta{font-size:12px; color:var(--muted); display:flex; gap:10px; flex-wrap:wrap}
+  .empty{padding:18px 16px; color:var(--muted); font-size:14px; text-align:center}
+  .pill{display:inline-block; padding:2px 8px; border-radius:999px; background:rgba(180,72,44,.1); color:var(--accent); font-size:11px; font-weight:600}
+
+  .foot{text-align:center; font-size:12px; color:var(--muted); margin-top:18px}
+  @media (max-width:360px){ .stats{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <!-- LOGIN -->
+  <section id="loginView">
+    <div class="brand"><span class="name">Owner dashboard</span></div>
+    <div class="card">
+      <p class="error" id="loginError" role="alert"></p>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" placeholder="you@restaurant.com" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+      </div>
+      <button type="button" id="signInBtn">Sign in</button>
+    </div>
+    <p class="foot">Sign in with the account linked to your restaurant.</p>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashView" class="hidden">
+    <div class="top">
+      <div>
+        <h1 id="restName">—</h1>
+        <div class="sub" id="restSub">Your restaurant</div>
+      </div>
+      <button class="secondary" id="logoutBtn" type="button">Log out</button>
+    </div>
+
+    <div class="stats" id="statsGrid">
+      <div class="stat"><div class="label">Total guests</div><div class="value" id="s_total">—</div></div>
+      <div class="stat"><div class="label">New guests (7 days)</div><div class="value" id="s_new7">—</div></div>
+      <div class="stat"><div class="label">Messages (30 days)</div><div class="value" id="s_msgs">—</div></div>
+      <div class="stat"><div class="label">Bookings (30 days)</div><div class="value" id="s_book">—</div></div>
+      <div class="stat"><div class="label">Codes redeemed (30 days)</div><div class="value" id="s_red">—</div></div>
+      <div class="stat"><div class="label">Avg. rating (30 days)</div><div class="value" id="s_rating">—</div></div>
+    </div>
+
+    <div class="section">
+      <h2>Recent guests</h2>
+      <div class="list" id="guestsList"><div class="empty">Loading…</div></div>
+    </div>
+
+    <div class="section">
+      <h2>Activity</h2>
+      <div class="list" id="activityList"><div class="empty">Loading…</div></div>
+    </div>
+
+    <p class="foot" id="refreshNote">Refreshes every 15 seconds.</p>
+  </section>
+</main>
+
+<script>
+/* ============ CONFIG ============ */
+const SUPABASE_URL      = "https://ertmfyupogmcovcmibyv.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_sFW0Zn_yFkKmdCEET60llw_-j6bHL8p";
+/* ================================ */
+
+const $ = id => document.getElementById(id);
+let sb = null;
+let restaurant = null;
+let refreshTimer = null;
+
+function initClient(){
+  const { createClient } = window.supabase;
+  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+function showLogin(){ $("loginView").classList.remove("hidden"); $("dashView").classList.add("hidden"); }
+function showDash(){ $("loginView").classList.add("hidden"); $("dashView").classList.remove("hidden"); }
+
+function showError(msg){ const el=$("loginError"); el.textContent=msg; el.style.display="block"; }
+function clearError(){ const el=$("loginError"); el.textContent=""; el.style.display="none"; }
+
+function maskPhone(phone){
+  const digits = (phone || "").replace(/\D/g,"");
+  const last4 = digits.slice(-4);
+  return last4 ? "•••• " + last4 : "—";
+}
+function fmtBirthday(s){
+  if (!s) return "—";
+  const d = new Date(s + "T00:00:00");
+  return d.toLocaleDateString("en-US", { month:"short", day:"numeric" });
+}
+function fmtTime(ts){
+  if (!ts) return "—";
+  const d = new Date(ts);
+  return d.toLocaleString("en-US", { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
+}
+function titleCase(s){ return (s||"").replace(/_/g," ").replace(/\b\w/g, c=>c.toUpperCase()); }
+
+async function loadRestaurant(){
+  const { data, error } = await sb.from("restaurants").select("id,name").limit(1);
+  if (error || !data || !data.length){ return null; }
+  return data[0];
+}
+
+async function loadStats(){
+  if (!restaurant) return;
+  const { data } = await sb.from("dashboard_stats").select("*").eq("restaurant_id", restaurant.id).maybeSingle();
+  const s = data || {};
+  $("s_total").textContent = (s.total_guests ?? 0);
+  $("s_new7").textContent = (s.new_guests_7d ?? 0);
+  $("s_msgs").textContent = (s.messages_30d ?? 0);
+  $("s_book").textContent = (s.bookings_30d ?? 0);
+  $("s_red").textContent = (s.redemptions_30d ?? 0);
+  const r = s.avg_rating_30d;
+  $("s_rating").textContent = (r == null) ? "—" : Number(r).toFixed(1);
+}
+
+async function loadGuests(){
+  if (!restaurant) return;
+  const { data } = await sb.from("guests")
+    .select("name, signed_up_at, birthday, phone")
+    .eq("restaurant_id", restaurant.id)
+    .order("signed_up_at", { ascending: false })
+    .limit(20);
+  const el = $("guestsList");
+  if (!data || !data.length){ el.innerHTML = '<div class="empty">No guests yet.</div>'; return; }
+  el.innerHTML = data.map(g => `
+    <div class="rowitem">
+      <div class="primary">${escapeHtml(g.name || "Guest")}</div>
+      <div class="meta">
+        <span>Signed up ${fmtTime(g.signed_up_at)}</span>
+        <span>Birthday ${fmtBirthday(g.birthday)}</span>
+        <span>${maskPhone(g.phone)}</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function loadActivity(){
+  if (!restaurant) return;
+  const { data } = await sb.from("events")
+    .select("type, created_at, guests(name)")
+    .eq("restaurant_id", restaurant.id)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  const el = $("activityList");
+  if (!data || !data.length){ el.innerHTML = '<div class="empty">No activity yet.</div>'; return; }
+  el.innerHTML = data.map(e => {
+    const gname = (e.guests && e.guests.name) ? e.guests.name : "—";
+    return `
+    <div class="rowitem">
+      <div class="primary"><span class="pill">${escapeHtml(titleCase(e.type))}</span> <span style="margin-left:6px">${escapeHtml(gname)}</span></div>
+      <div class="meta"><span>${fmtTime(e.created_at)}</span></div>
+    </div>`;
+  }).join("");
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+async function loadAll(){
+  await loadStats();
+  await loadGuests();
+  await loadActivity();
+}
+
+async function enterDashboard(session){
+  restaurant = await loadRestaurant();
+  if (!restaurant){ showError("No restaurant is linked to this account."); await sb.auth.signOut(); showLogin(); return; }
+  $("restName").textContent = restaurant.name;
+  showDash();
+  await loadAll();
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(loadAll, 15000);
+}
+
+async function handleSignIn(){
+  clearError();
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || !password){ showError("Enter your email and password."); return; }
+  const btn = $("signInBtn"); btn.disabled = true; btn.textContent = "Signing in…";
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  btn.disabled = false; btn.textContent = "Sign in";
+  if (error){ showError(error.message || "Sign in failed."); return; }
+  await enterDashboard(data.session);
+}
+
+async function handleLogout(){
+  if (refreshTimer){ clearInterval(refreshTimer); refreshTimer = null; }
+  await sb.auth.signOut();
+  restaurant = null;
+  showLogin();
+}
+
+// init
+initClient();
+$("signInBtn").addEventListener("click", handleSignIn);
+$("password").addEventListener("keydown", e=>{ if(e.key==="Enter") handleSignIn(); });
+$("logoutBtn").addEventListener("click", handleLogout);
+
+// restore session
+sb.auth.getSession().then(({ data }) => {
+  if (data && data.session){ enterDashboard(data.session); }
+  else { showLogin(); }
+});
+sb.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT"){ showLogin(); }
+});
+</script>
+</body>
+</html>
