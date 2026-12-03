@@ -139,4 +139,4 @@ insert into restaurants (name, slug, country, channel, hours, menu_text, welcome
 values ('Corner Table (Demo)', 'corner-table-demo', 'US', 'whatsapp', 'Mon-Sun 11am-10pm',
         'Wings, burgers, pasta, desserts. Vegetarian options available. Ask staff about allergens.',
         'Free appetizer on your next visit')
-on conflict (slug) do nothing.
+on conflict (slug) do nothing;
