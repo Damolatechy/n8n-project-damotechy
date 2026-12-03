@@ -1,0 +1,14 @@
+{
+  "name": "damotechy-agentmail",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AgentMail inbox for the Damotechy guest-signup agent",
+  "scripts": {
+    "notify": "node src/notify-signup.js",
+    "receive": "node src/receive.js"
+  },
+  "dependencies": {
+    "agentmail": "0.5.54"
+  }
+}

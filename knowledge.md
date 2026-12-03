@@ -1,0 +1,3 @@
+Before any UI work: read DESIGN.md, use frontend-design as the base, use apple-hig-designer and apple-design only for spacing, type and motion polish, and run web-design-guidelines as a final audit. Do not mix other style skills.
+
+Agent mailbox (AgentMail, in `agentmail/`): the agent has its own inbox for guest-signup mail. `npm run notify -- '<signup json>'` emails a new guest signup to AGENTMAIL_NOTIFY_EMAIL from that inbox; `npm run receive` listens over AgentMail's WebSocket and replies to the restaurant's answers in the same thread. The key is read from AGENTMAIL_API_KEY in the environment (root `.env` locally, see `.env.example`). Run both from inside `agentmail/`.
