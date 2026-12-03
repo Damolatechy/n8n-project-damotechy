@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/signup", "destination": "https://workwithdamotechy.app.n8n.cloud/webhook/guest-signup" },
+    { "source": "/join/:slug", "destination": "/join.html" }
+  ]
+}
