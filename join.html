@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Join the guest list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f6efe3; --ink:#1f1a17; --muted:#6f655c; --accent:#b4482c; --accent-ink:#fff;
+    --line:#dccfbb; --card:#fffaf1; --ok:#2f6b4f; --err:#a3281d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:'DM Sans',system-ui,sans-serif; font-size:16px; line-height:1.45;
+    min-height:100vh; padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));
+    display:flex; justify-content:center;
+  }
+  .wrap{width:100%; max-width:420px}
+  .brand{display:flex; align-items:center; gap:12px; margin:6px 0 22px}
+  .brand img{width:44px; height:44px; border-radius:50%; object-fit:cover; border:1px solid var(--line); display:none}
+  .brand .name{font-family:'Fraunces',serif; font-weight:700; font-size:20px; letter-spacing:.2px}
+
+  /* the offer "ticket" */
+  .ticket{
+    position:relative; background:var(--accent); color:var(--accent-ink);
+    border-radius:18px; padding:22px 22px 24px; margin-bottom:22px; overflow:hidden;
+  }
+  .ticket::before,.ticket::after{
+    content:""; position:absolute; top:50%; width:22px; height:22px; border-radius:50%;
+    background:var(--paper); transform:translateY(-50%);
+  }
+  .ticket::before{left:-11px} .ticket::after{right:-11px}
+  .ticket small{display:block; letter-spacing:.14em; text-transform:uppercase; font-size:11px; font-weight:600; opacity:.85}
+  .ticket h1{font-family:'Fraunces',serif; font-weight:700; font-size:30px; line-height:1.1; margin:8px 0 0}
+
+  form,.done{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px}
+  label{display:block; font-weight:600; font-size:14px; margin:0 0 6px}
+  .field{margin-bottom:16px}
+  input[type=text],input[type=tel],select{
+    width:100%; font:inherit; color:var(--ink); background:#fff; border:1.5px solid var(--line);
+    border-radius:12px; padding:13px 14px; appearance:none; -webkit-appearance:none; min-height:48px;
+  }
+  input:focus,select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(180,72,44,.15)}
+  .row{display:flex; gap:10px}
+  .row > *{flex:1}
+  .row .cc{flex:0 0 112px}
+  select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236f655c' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 14px center; padding-right:34px;
+  }
+  .hint{font-size:13px; color:var(--muted); margin-top:6px}
+  .consent{display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--muted); margin:6px 0 18px}
+  .consent input{margin-top:3px; width:20px; height:20px; flex:0 0 auto; accent-color:var(--accent)}
+  button{
+    width:100%; min-height:52px; font:inherit; font-weight:600; font-size:17px; cursor:pointer;
+    background:var(--ink); color:#fff; border:0; border-radius:14px;
+  }
+  button:active{transform:translateY(1px)}
+  button[disabled]{opacity:.55; cursor:default}
+  .error{color:var(--err); font-size:14px; margin:0 0 12px; display:none}
+  .hp{position:absolute; left:-9999px; width:1px; height:1px; opacity:0}
+  .done{display:none; text-align:center}
+  .done .tick{width:54px; height:54px; border-radius:50%; background:var(--ok); color:#fff; display:grid; place-items:center; margin:0 auto 14px; font-size:28px}
+  .done h2{font-family:'Fraunces',serif; font-size:26px; margin:0 0 8px}
+  .done p{margin:0 0 10px; color:var(--muted)}
+  .done .offer{color:var(--ink); font-weight:600}
+  .foot{text-align:center; font-size:12px; color:var(--muted); margin-top:18px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand">
+    <img id="logo" alt="">
+    <span class="name" id="rname">&nbsp;</span>
+  </div>
+
+  <section class="ticket" aria-label="Your welcome offer">
+    <small>Welcome offer</small>
+    <h1 id="offer">Free appetizer on your next visit</h1>
+  </section>
+
+  <form id="form" novalidate>
+    <p class="error" id="error" role="alert"></p>
+
+    <div class="field">
+      <label for="name">First name</label>
+      <input id="name" type="text" autocomplete="given-name" placeholder="Sarah" required>
+    </div>
+
+    <div class="field">
+      <label for="phone">Mobile number</label>
+      <div class="row">
+        <select id="cc" class="cc" aria-label="Country code">
+          <option value="+1">US +1</option>
+          <option value="+44">UK +44</option>
+          <option value="+234">NG +234</option>
+          <option value="+233">GH +233</option>
+          <option value="+27">ZA +27</option>
+          <option value="+254">KE +254</option>
+          <option value="+61">AU +61</option>
+          <option value="+1">CA +1</option>
+        </select>
+        <input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Phone number" required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Birthday <span style="font-weight:400;color:var(--muted)">(for a free treat)</span></label>
+      <div class="row">
+        <select id="month" aria-label="Birth month" required></select>
+        <select id="day" aria-label="Birth day" required></select>
+      </div>
+      <div class="hint">No year needed.</div>
+    </div>
+
+    <!-- honeypot: real guests never see or fill this -->
+    <input class="hp" id="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <label class="consent" for="consent">
+      <input id="consent" type="checkbox">
+      <span id="consentText">I agree to receive offers by text or WhatsApp. Reply STOP anytime to opt out. Message and data rates may apply.</span>
+    </label>
+
+    <button type="submit" id="submit">Get my offer</button>
+  </form>
+
+  <section class="done" id="done" aria-live="polite">
+    <div class="tick">✓</div>
+    <h2 id="doneTitle">You're on the list</h2>
+    <p id="doneBody"></p>
+    <p class="offer" id="doneOffer"></p>
+  </section>
+
+  <p class="foot">Your details are used only by this restaurant for your offers.</p>
+</main>
+
+<script>
+/* ============ CONFIG: fill these three, then deploy ============ */
+const SUPABASE_URL      = "https://ertmfyupogmcovcmibyv.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_sFW0Zn_yFkKmdCEET60llw_-j6bHL8p";   // the public "publishable" key (safe in the browser)
+const WEBHOOK_URL       = "/api/signup";   // proxied by _redirects to the n8n guest-signup webhook
+/* ================================================================ */
+
+const $ = id => document.getElementById(id);
+
+// Restaurant slug: /join/<slug>  or  ?r=<slug>
+function getSlug(){
+  const m = location.pathname.match(/\/join\/([^\/?#]+)/);
+  return (m && decodeURIComponent(m[1])) || new URLSearchParams(location.search).get("r") || "corner-table-demo";
+}
+const slug = getSlug();
+
+let restaurant = { name:"Corner Table", welcome_offer:"Free appetizer on your next visit", code_valid_days:14, country:"US", logo_url:null };
+
+// Birthday selects
+(function fillDates(){
+  const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  $("month").innerHTML = '<option value="">Month</option>' + months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+  $("day").innerHTML = '<option value="">Day</option>' + Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
+})();
+
+function paint(){
+  document.title = `Join ${restaurant.name}`;
+  $("rname").textContent = restaurant.name;
+  $("offer").textContent = restaurant.welcome_offer;
+  $("consentText").textContent =
+    `I agree to receive offers from ${restaurant.name} by text or WhatsApp. Reply STOP anytime to opt out. Message and data rates may apply.`;
+  if (restaurant.logo_url){ $("logo").src = restaurant.logo_url; $("logo").style.display = "block"; }
+  const defaultCC = {US:"+1",CA:"+1",UK:"+44",GB:"+44",NG:"+234",GH:"+233",ZA:"+27",KE:"+254",AU:"+61"}[restaurant.country];
+  if (defaultCC) $("cc").value = defaultCC;
+}
+
+async function loadRestaurant(){
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY){ paint(); return; }   // preview mode
+  try{
+    const url = `${SUPABASE_URL}/rest/v1/public_restaurant_info?slug=eq.${encodeURIComponent(slug)}&select=name,logo_url,welcome_offer,code_valid_days,country&limit=1`;
+    const r = await fetch(url, { headers:{ apikey:SUPABASE_ANON_KEY }});
+    const rows = await r.json();
+    if (Array.isArray(rows) && rows[0]) restaurant = { ...restaurant, ...rows[0] };
+  }catch(e){ console.warn("Could not load restaurant info", e); }
+  paint();
+}
+
+function showError(msg){ const el=$("error"); el.textContent=msg; el.style.display="block"; el.scrollIntoView({block:"nearest"}); }
+
+$("form").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  $("error").style.display="none";
+  if ($("company").value) return;   // honeypot tripped: silently drop
+
+  const name = $("name").value.trim();
+  const digits = $("phone").value.replace(/\D/g,"").replace(/^0+/,"");
+  const cc = $("cc").value;
+  const month = $("month").value, day = $("day").value;
+
+  if (name.length < 2) return showError("Please enter your first name.");
+  if (digits.length < 6 || digits.length > 12) return showError("That mobile number doesn't look right.");
+  if (!month || !day) return showError("Please pick your birthday month and day.");
+  if (+month===2 && +day>29 || [4,6,9,11].includes(+month) && +day>30) return showError("That date doesn't exist. Check your birthday.");
+  if (!$("consent").checked) return showError("Please tick the box so we can send your offer.");
+
+  const payload = {
+    slug,
+    name,
+    phone: cc + digits,                                   // E.164
+    birthday: `2000-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`,  // year is a placeholder
+    consent: true,
+    consent_text: $("consentText").textContent,
+    source: "qr",
+    submitted_at: new Date().toISOString()
+  };
+
+  const btn = $("submit"); btn.disabled = true; btn.textContent = "Sending…";
+  try{
+    if (WEBHOOK_URL){
+      const r = await fetch(WEBHOOK_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(payload) });
+      if (!r.ok) throw new Error("Request failed");
+    } else {
+      console.log("PREVIEW MODE: would send", payload);
+      await new Promise(r=>setTimeout(r,600));
+    }
+    $("form").style.display="none";
+    $("doneTitle").textContent = `You're on the list, ${name}`;
+    $("doneBody").textContent = `We're sending your code to ${cc} ${$("phone").value.trim()} now. It's valid for ${restaurant.code_valid_days} days.`;
+    $("doneOffer").textContent = restaurant.welcome_offer;
+    $("done").style.display="block";
+    window.scrollTo({top:0, behavior:"smooth"});
+  }catch(err){
+    showError("Something went wrong. Please try again in a moment.");
+    btn.disabled=false; btn.textContent="Get my offer";
+  }
+});
+
+loadRestaurant();
+</script>
+</body>
+</html>
