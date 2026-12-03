@@ -1,4 +1,7 @@
 *.sql
 .freebuff
+.claude
 _redirects
+DESIGN.md
+knowledge.md
 agentmail
