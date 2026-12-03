@@ -1,0 +1,2 @@
+/api/signup  https://workwithdamotechy.app.n8n.cloud/webhook/guest-signup  200
+/join/*  /join.html  200
